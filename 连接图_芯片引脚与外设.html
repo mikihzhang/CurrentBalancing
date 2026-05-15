@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>TPS61288 + UCC39002 引脚连接图</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:#1a1a2e;color:#e0e0e0;padding:20px}
+h1{text-align:center;color:#00d4ff;margin-bottom:8px;font-size:24px}
+.subtitle{text-align:center;color:#888;margin-bottom:30px;font-size:13px}
+.container{max-width:1300px;margin:0 auto}
+.channel{background:#16213e;border-radius:12px;padding:24px;margin-bottom:24px;border:1px solid #0f3460}
+.channel h2{color:#e94560;margin-bottom:6px;font-size:18px}
+.channel .desc{color:#888;font-size:12px;margin-bottom:16px}
+.diagram{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+.chip-box{background:#0f3460;border-radius:10px;padding:16px;min-width:360px;border:2px solid #533483}
+.chip-box.tps{background:linear-gradient(135deg,#0f3460,#1a1a4e);border-color:#00d4ff}
+.chip-box.ucc{background:linear-gradient(135deg,#0f3460,#1a1a4e);border-color:#e94560}
+.chip-box h3{text-align:center;margin-bottom:4px;font-size:15px}
+.chip-box .pkg{text-align:center;color:#888;font-size:11px;margin-bottom:12px}
+.pin-table{width:100%;border-collapse:collapse;font-size:12px}
+.pin-table td{padding:4px 6px;border-bottom:1px solid #1a1a3e}
+.pin-table .pin-num{color:#ffd700;font-weight:bold;width:32px;text-align:center}
+.pin-table .pin-name{color:#00d4ff;font-weight:bold;width:60px}
+.pin-table .pin-dir{color:#888;width:36px;font-size:10px}
+.pin-table .pin-desc{color:#aaa;font-size:11px}
+.pin-table .pin-connect{color:#7cfc00}
+.reg{color:#ff6b6b}
+.component-list{background:#0a0a1a;border-radius:8px;padding:14px;margin-top:12px;font-size:11px}
+.component-list h4{color:#ffd700;margin-bottom:6px}
+.component-list table{width:100%;border-collapse:collapse}
+.component-list td{padding:2px 6px;border-bottom:1px solid #111}
+.component-list .ref{color:#e94560;font-weight:bold}
+.component-list .val{color:#00d4ff}
+.component-list .lcsc{color:#7cfc00;font-size:10px}
+.connection-line{margin:8px 0;padding:8px 14px;background:#0a0a1a;border-radius:6px;font-size:11px;border-left:3px solid #533483}
+.connection-line .src{color:#e94560}
+.connection-line .dst{color:#00d4ff}
+.connection-line .wire{color:#ffd700}
+.system-diagram{margin-top:24px;background:#0a0a1a;border-radius:10px;padding:20px;border:1px solid #0f3460}
+.system-diagram h3{text-align:center;color:#00d4ff;margin-bottom:16px}
+svg text{font-family:'Segoe UI','Microsoft YaHei',sans-serif}
+.legend{display:flex;gap:20px;justify-content:center;margin-top:16px;font-size:11px}
+.legend span{margin-left:6px}
+.legend .pwr{color:#ff6b6b}.legend .sig{color:#00d4ff}.legend .gnd{color:#888}.legend .bus{color:#ffd700}
+.note{background:#1a1a0a;border:1px solid #ffd70033;border-radius:8px;padding:12px;margin-top:16px;font-size:12px;color:#ffd700}
+.netlist{margin-top:20px;background:#0a0a1a;border-radius:10px;padding:16px;border:1px solid #0f3460}
+.netlist h3{text-align:center;color:#00d4ff;margin-bottom:12px}
+.netlist table{width:100%;border-collapse:collapse;font-size:11px}
+.netlist th{background:#0f3460;padding:6px 8px;text-align:left;color:#ffd700}
+.netlist td{padding:5px 8px;border-bottom:1px solid #111}
+.netlist .net{color:#7cfc00;font-family:monospace}
+</style>
+</head>
+<body>
+
+<h1>两路独立锂电池 3.7V→12V 升压+均流 — 芯片引脚与外设连接图</h1>
+<p class="subtitle">TPS61288LRQQR (VQFN-11) + UCC39002DGK (MSOP-8)  |  锂电池A→Channel A / 锂电池B→Channel B，完全对称</p>
+
+<div class="container">
+
+<!-- ============ Channel A ============ -->
+<div class="channel">
+<h2>Channel A（主模块示例）</h2>
+<p class="desc">锂电池A 3.7V输入 → 2.2µH电感 → TPS61288升压 → 12V → 5mΩ检流 → UCC39002均流控制 → 合并输出</p>
+
+<div class="diagram">
+
+<!-- TPS61288 Chip -->
+<div class="chip-box tps">
+<h3>U1 — TPS61288LRQQR</h3>
+<p class="pkg">封装: VQFN-11 (HotRod Lite) | LCSC: C8574734 | TI原厂</p>
+<table class="pin-table">
+<tr><td class="pin-num">1</td><td class="pin-name">FB</td><td class="pin-dir">I</td><td class="pin-desc">反馈电压 (Vref=<span class="reg">0.6V</span>)</td><td class="pin-connect">→ R_FBT(190k)到VOUT + R_FBB(10k)到GND + ADJ_BUF(来自UCC39002)</td></tr>
+<tr><td class="pin-num">2</td><td class="pin-name">COMP</td><td class="pin-dir">O</td><td class="pin-desc">误差放大器输出</td><td class="pin-connect">→ R_COMP + C_COMP 补偿网络 → GND</td></tr>
+<tr><td class="pin-num">3</td><td class="pin-name">PGND</td><td class="pin-dir">PWR</td><td class="pin-desc">功率地 (LS MOSFET源极)</td><td class="pin-connect">→ 大面积GND铜皮 (与大电流回路)</td></tr>
+<tr><td class="pin-num">4</td><td class="pin-name">SW</td><td class="pin-dir">PWR</td><td class="pin-desc">开关节点 (LS漏极 + HS源极)</td><td class="pin-connect">→ 电感L1 (另端→3.7V) + BST电容</td></tr>
+<tr><td class="pin-num">5</td><td class="pin-name">VOUT</td><td class="pin-dir">PWR</td><td class="pin-desc">升压输出端</td><td class="pin-connect">→ COUT_MLCC×3 + COUT_ELEC → R_SHUNT (CS+侧)</td></tr>
+<tr><td class="pin-num">6</td><td class="pin-name">EN</td><td class="pin-dir">I</td><td class="pin-desc">使能 (HIGH=开启)</td><td class="pin-connect">→ 3.7V (或MCU GPIO, 需>1.2V)</td></tr>
+<tr><td class="pin-num">7</td><td class="pin-name">VIN</td><td class="pin-dir">PWR</td><td class="pin-desc">IC电源输入 (2~18V)</td><td class="pin-connect">→ 3.7V (通过CIN_MLCC×2 + CIN_ELEC去耦到GND)</td></tr>
+<tr><td class="pin-num">8</td><td class="pin-name">BST</td><td class="pin-dir">O</td><td class="pin-desc">自举电容 (HS栅极驱动)</td><td class="pin-connect">→ 0.1µF MLCC → SW (Pin 4/9)</td></tr>
+<tr><td class="pin-num">9</td><td class="pin-name">SW</td><td class="pin-dir">PWR</td><td class="pin-desc">开关节点 (与Pin4内部并联)</td><td class="pin-connect">→ 与Pin4短接 (分担大电流)</td></tr>
+<tr><td class="pin-num">10</td><td class="pin-name">AGND</td><td class="pin-dir">—</td><td class="pin-desc">信号地</td><td class="pin-connect">→ GND (与PGND单点汇接)</td></tr>
+<tr><td class="pin-num">11</td><td class="pin-name">VCC</td><td class="pin-dir">O</td><td class="pin-desc">内部LDO输出</td><td class="pin-connect">→ ≥1µF MLCC → GND</td></tr>
+<tr><td class="pin-num">-</td><td class="pin-name">EPAD</td><td class="pin-dir">PWR</td><td class="pin-desc">底部散热焊盘</td><td class="pin-connect">→ 大面积GND铜皮 + 散热过孔阵列</td></tr>
+</table>
+</div>
+
+<!-- UCC39002 Chip -->
+<div class="chip-box ucc">
+<h3>U3 — UCC39002DGK</h3>
+<p class="pkg">封装: MSOP-8 (VSSOP-8) | LCSC: C1574950 | TI原厂</p>
+<table class="pin-table">
+<tr><td class="pin-num">1</td><td class="pin-name">CS−</td><td class="pin-dir">I</td><td class="pin-desc">电流检测放大器反相输入</td><td class="pin-connect">→ R_SHUNT 负载侧 (开尔文差分走线)</td></tr>
+<tr><td class="pin-num">2</td><td class="pin-name">CS+</td><td class="pin-dir">I</td><td class="pin-desc">电流检测放大器同相输入</td><td class="pin-connect">→ R_SHUNT TPS61288输出侧 (开尔文差分走线)</td></tr>
+<tr><td class="pin-num">3</td><td class="pin-name">VDD</td><td class="pin-dir">PWR</td><td class="pin-desc">供电 (4.375~14.25V)</td><td class="pin-connect">→ 12V (R_SHUNT负载侧) + 0.1µF+1µF去耦到GND</td></tr>
+<tr><td class="pin-num">4</td><td class="pin-name">GND</td><td class="pin-dir">—</td><td class="pin-desc">信号地</td><td class="pin-connect">→ GND (靠近CS-检测点)</td></tr>
+<tr><td class="pin-num">5</td><td class="pin-name">ADJ</td><td class="pin-dir">O</td><td class="pin-desc">调节放大器输出 (灌电流≤4mA)</td><td class="pin-connect">→ Q_BUF基极 (NPN射随器) → R_ADJ(100Ω) → TPS61288 FB节点</td></tr>
+<tr><td class="pin-num">6</td><td class="pin-name">EAO</td><td class="pin-dir">O</td><td class="pin-desc">误差放大器输出 (gM=14mS)</td><td class="pin-connect">→ R_EAO(475Ω)+C_EAO(47µF)串联到GND, 并联C_HF(0.47µF)</td></tr>
+<tr><td class="pin-num">7</td><td class="pin-name">LS</td><td class="pin-dir">I/O</td><td class="pin-desc">均流总线 (单线)</td><td class="pin-connect">↔ UCC39002_B LS(Pin7) + C_LS(1nF)到GND + 10kΩ上拉到VDD</td></tr>
+<tr><td class="pin-num">8</td><td class="pin-name">CSO</td><td class="pin-dir">O</td><td class="pin-desc">电流检测放大器输出</td><td class="pin-connect">→ CSA增益电阻网络 (R_CSA1=1kΩ, R_CSA2=100kΩ)</td></tr>
+</table>
+</div>
+
+</div>
+
+<!-- Channel A Component List -->
+<div class="component-list">
+<h4>Channel A 外设元件清单</h4>
+<table>
+<tr><td class="ref">L1</td><td class="val">2.2µH / 10A</td><td class="lcsc">C167218 长江微电</td><td style="color:#888">| 一端接3.7V, 另一端接TPS61288 SW(Pin4+9)</td></tr>
+<tr><td class="ref">R_SHUNT_A</td><td class="val">5mΩ / 3W</td><td class="lcsc">C22450700 毫欧(车规)</td><td style="color:#888">| 串在VOUT和负载之间(高侧), 开尔文连接到UCC39002 CS+/CS-</td></tr>
+<tr><td class="ref">CIN_MLCC_A×2</td><td class="val">22µF / 10V X5R 1206</td><td class="lcsc">— 芯声HRE</td><td style="color:#888">| TPS61288 VIN(Pin7) → GND</td></tr>
+<tr><td class="ref">CIN_ELEC_A</td><td class="val">100µF / 10V SMD</td><td class="lcsc">C970683 振宝佳</td><td style="color:#888">| TPS61288 VIN(Pin7) → GND</td></tr>
+<tr><td class="ref">COUT_MLCC_A×3</td><td class="val">22µF / 25V X5R 1206</td><td class="lcsc">C6119965 芯声HRE</td><td style="color:#888">| TPS61288 VOUT(Pin5) → GND</td></tr>
+<tr><td class="ref">COUT_ELEC_A</td><td class="val">100µF / 25V SMD</td><td class="lcsc">C696783 KEMET</td><td style="color:#888">| TPS61288 VOUT(Pin5) → GND</td></tr>
+<tr><td class="ref">C_BST_A</td><td class="val">0.1µF / 16V X7R 0603</td><td class="lcsc">— 国巨</td><td style="color:#888">| TPS61288 BST(Pin8) → SW(Pin4)</td></tr>
+<tr><td class="ref">C_VCC_A</td><td class="val">1µF / 16V X7R 0603</td><td class="lcsc">— 国巨</td><td style="color:#888">| TPS61288 VCC(Pin11) → GND</td></tr>
+<tr><td class="ref">R_FBT_A</td><td class="val">190kΩ ±1% 0603</td><td class="lcsc">— 国巨</td><td style="color:#888">| 一端接VOUT(检流后), 另一端接FB节点</td></tr>
+<tr><td class="ref">R_FBB_A</td><td class="val">10kΩ ±1% 0603</td><td class="lcsc">C14675 国巨</td><td style="color:#888">| FB节点 → GND</td></tr>
+<tr><td class="ref">R_COMP_A</td><td class="val">按TPS61288手册</td><td class="lcsc">—</td><td style="color:#888">| COMP(Pin2) → C_COMP → GND</td></tr>
+<tr><td class="ref">R_CSA1_A</td><td class="val">1kΩ ±1% 0603</td><td class="lcsc">C22548 国巨</td><td style="color:#888">| UCC39002 CSO增益设定</td></tr>
+<tr><td class="ref">R_CSA2_A</td><td class="val">100kΩ ±1% 0603</td><td class="lcsc">C105579 国巨</td><td style="color:#888">| CSA增益=101</td></tr>
+<tr><td class="ref">R_ADJ_A</td><td class="val">100Ω ±1% 0603</td><td class="lcsc">C105588 国巨</td><td style="color:#888">| Q_BUF发射极 → TPS61288 FB节点</td></tr>
+<tr><td class="ref">R_EAO_A</td><td class="val">475Ω ±1% 0603</td><td class="lcsc">— 国巨</td><td style="color:#888">| EAO(Pin6) → C_EAO → GND</td></tr>
+<tr><td class="ref">C_EAO_A</td><td class="val">2×22µF/25V(并联≈44µF)</td><td class="lcsc">C6119965 芯声HRE</td><td style="color:#888">| 与R_EAO串联到GND, 并联C_HF</td></tr>
+<tr><td class="ref">C_HF_A</td><td class="val">0.47µF / 16V X7R 0603</td><td class="lcsc">— 国巨</td><td style="color:#888">| 与(C_EAO+R_EAO)并联, EAO→GND</td></tr>
+<tr><td class="ref">C_VDD_A×2</td><td class="val">0.1µF + 1µF 16V 0603</td><td class="lcsc">— 国巨</td><td style="color:#888">| UCC39002 VDD(Pin3) → GND</td></tr>
+<tr><td class="ref">C_LS_A</td><td class="val">1nF / 50V X7R 0402</td><td class="lcsc">— 国巨</td><td style="color:#888">| UCC39002 LS(Pin7) → GND</td></tr>
+<tr><td class="ref">R_LS_PU_A</td><td class="val">10kΩ 0603 (可选)</td><td class="lcsc">C14675 国巨</td><td style="color:#888">| UCC39002 LS(Pin7) → VDD, 提高总线抗扰度</td></tr>
+<tr><td class="ref">Q_BUF_A</td><td class="val">MMBT3904 NPN SOT-23</td><td class="lcsc">C426835 Nexperia</td><td style="color:#888">| 基极→ADJ, 集电极→VDD, 发射极→R_ADJ→FB节点</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ============ Channel B ============ -->
+<div class="channel">
+<h2>Channel B（从模块示例 — 与A完全对称）</h2>
+<p class="desc">锂电池B 3.7V输入 → 电路与Channel A完全一致，唯一区别：UCC39002 LS(Pin7)与Channel A的LS(Pin7)直连形成均流总线</p>
+
+<div class="diagram">
+<div class="chip-box tps">
+<h3>U2 — TPS61288LRQQR</h3>
+<p class="pkg">封装: VQFN-11 | LCSC: C8574734 | 与U1完全相同</p>
+<table class="pin-table">
+<tr><td class="pin-num">1</td><td class="pin-name">FB</td><td class="pin-dir">I</td><td class="pin-desc">反馈电压</td><td class="pin-connect">→ R_FBT(190k)到VOUT + R_FBB(10k)到GND + ADJ_BUF(来自UCC39002_B)</td></tr>
+<tr><td class="pin-num">2</td><td class="pin-name">COMP</td><td class="pin-dir">O</td><td class="pin-desc">补偿</td><td class="pin-connect">→ R_COMP + C_COMP → GND</td></tr>
+<tr><td class="pin-num">3</td><td class="pin-name">PGND</td><td class="pin-dir">PWR</td><td class="pin-desc">功率地</td><td class="pin-connect">→ GND</td></tr>
+<tr><td class="pin-num">4</td><td class="pin-name">SW</td><td class="pin-dir">PWR</td><td class="pin-desc">开关节点</td><td class="pin-connect">→ 电感L2 (另端→3.7V)</td></tr>
+<tr><td class="pin-num">5</td><td class="pin-name">VOUT</td><td class="pin-dir">PWR</td><td class="pin-desc">升压输出</td><td class="pin-connect">→ COUT×3 + 电解 → R_SHUNT_B</td></tr>
+<tr><td class="pin-num">6</td><td class="pin-name">EN</td><td class="pin-dir">I</td><td class="pin-desc">使能</td><td class="pin-connect">→ 3.7V</td></tr>
+<tr><td class="pin-num">7</td><td class="pin-name">VIN</td><td class="pin-dir">PWR</td><td class="pin-desc">电源输入</td><td class="pin-connect">→ 3.7V (CIN去耦)</td></tr>
+<tr><td class="pin-num">8</td><td class="pin-name">BST</td><td class="pin-dir">O</td><td class="pin-desc">自举</td><td class="pin-connect">→ 0.1µF → SW</td></tr>
+<tr><td class="pin-num">9</td><td class="pin-name">SW</td><td class="pin-dir">PWR</td><td class="pin-desc">SW并联</td><td class="pin-connect">→ 与Pin4短接</td></tr>
+<tr><td class="pin-num">10</td><td class="pin-name">AGND</td><td class="pin-dir">—</td><td class="pin-desc">信号地</td><td class="pin-connect">→ GND</td></tr>
+<tr><td class="pin-num">11</td><td class="pin-name">VCC</td><td class="pin-dir">O</td><td class="pin-desc">LDO输出</td><td class="pin-connect">→ 1µF → GND</td></tr>
+<tr><td class="pin-num">-</td><td class="pin-name">EPAD</td><td class="pin-dir">PWR</td><td class="pin-desc">散热焊盘</td><td class="pin-connect">→ GND + 过孔</td></tr>
+</table>
+</div>
+
+<div class="chip-box ucc">
+<h3>U4 — UCC39002DGK</h3>
+<p class="pkg">封装: MSOP-8 | LCSC: C1574950 | 与U3完全相同</p>
+<table class="pin-table">
+<tr><td class="pin-num">1</td><td class="pin-name">CS−</td><td class="pin-dir">I</td><td class="pin-desc">电流检测反相</td><td class="pin-connect">→ R_SHUNT_B 负载侧</td></tr>
+<tr><td class="pin-num">2</td><td class="pin-name">CS+</td><td class="pin-dir">I</td><td class="pin-desc">电流检测同相</td><td class="pin-connect">→ R_SHUNT_B TPS61288侧</td></tr>
+<tr><td class="pin-num">3</td><td class="pin-name">VDD</td><td class="pin-dir">PWR</td><td class="pin-desc">供电</td><td class="pin-connect">→ 12V (R_SHUNT负载侧)</td></tr>
+<tr><td class="pin-num">4</td><td class="pin-name">GND</td><td class="pin-dir">—</td><td class="pin-desc">地</td><td class="pin-connect">→ GND</td></tr>
+<tr><td class="pin-num">5</td><td class="pin-name">ADJ</td><td class="pin-dir">O</td><td class="pin-desc">调节输出</td><td class="pin-connect">→ Q_BUF → R_ADJ(100Ω) → TPS61288 FB节点</td></tr>
+<tr><td class="pin-num">6</td><td class="pin-name">EAO</td><td class="pin-dir">O</td><td class="pin-desc">误差放大器</td><td class="pin-connect">→ R_EAO(475Ω)+C_EAO(47µF)+C_HF(0.47µF) → GND</td></tr>
+<tr><td class="pin-num">7</td><td class="pin-name">LS</td><td class="pin-dir">I/O</td><td class="pin-desc">均流总线</td><td class="pin-connect">↔ <b>直连Channel A UCC39002 LS(Pin7)</b> + C_LS(1nF)→GND</td></tr>
+<tr><td class="pin-num">8</td><td class="pin-name">CSO</td><td class="pin-dir">O</td><td class="pin-desc">电流检测输出</td><td class="pin-connect">→ CSA增益网络</td></tr>
+</table>
+</div>
+</div>
+</div>
+
+<!-- ============ System Interconnection ============ -->
+<div class="system-diagram">
+<h3>系统级互联拓扑（SVG）</h3>
+<svg width="100%" viewBox="0 0 1200 680" style="max-width:1200px;display:block;margin:0 auto">
+<defs>
+  <marker id="arrowPwr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#ff6b6b"/></marker>
+  <marker id="arrowSig" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#00d4ff"/></marker>
+  <marker id="arrowBus" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#ffd700"/></marker>
+</defs>
+
+<!-- Background -->
+<rect x="0" y="0" width="1200" height="680" fill="#0a0a1a" rx="8"/>
+
+<!-- Title -->
+<text x="600" y="22" text-anchor="middle" fill="#00d4ff" font-size="14" font-weight="bold">系统级连接拓扑</text>
+
+<!-- ====== POWER INPUT ====== -->
+<!-- 锂电池 A -->
+<rect x="40" y="245" width="80" height="40" rx="5" fill="#ff6b6b20" stroke="#ff6b6b" stroke-width="1.5"/>
+<text x="80" y="261" text-anchor="middle" fill="#ff6b6b" font-size="10">锂电池 A</text>
+<text x="80" y="275" text-anchor="middle" fill="#ff6b6b" font-size="10">3.7V</text>
+
+<!-- 锂电池 B -->
+<rect x="40" y="415" width="80" height="40" rx="5" fill="#ff6b6b20" stroke="#ff6b6b" stroke-width="1.5"/>
+<text x="80" y="431" text-anchor="middle" fill="#ff6b6b" font-size="10">锂电池 B</text>
+<text x="80" y="445" text-anchor="middle" fill="#ff6b6b" font-size="10">3.7V</text>
+
+<!-- Power lines: 电池A → Channel A, 电池B → Channel B -->
+<line x1="120" y1="260" x2="190" y2="250" stroke="#ff6b6b" stroke-width="2" marker-end="url(#arrowPwr)"/>
+<line x1="120" y1="435" x2="190" y2="430" stroke="#ff6b6b" stroke-width="2" marker-end="url(#arrowPwr)"/>
+
+<!-- ====== Channel A ====== -->
+<rect x="195" y="140" width="350" height="300" rx="6" fill="#16213e" stroke="#0f3460" stroke-width="1"/>
+
+<!-- TPS61288 A -->
+<rect x="210" y="155" width="160" height="160" rx="4" fill="#0f3460" stroke="#00d4ff" stroke-width="2"/>
+<text x="290" y="172" text-anchor="middle" fill="#00d4ff" font-size="11" font-weight="bold">TPS61288_A</text>
+<text x="290" y="186" text-anchor="middle" fill="#888" font-size="9">VIN:2-18V VOUT:12V</text>
+<text x="290" y="198" text-anchor="middle" fill="#888" font-size="9">Isw_peak:15A</text>
+
+<!-- TPS61288 pins A -->
+<g font-size="9">
+  <text x="215" y="220" fill="#ffd700">VIN</text><text x="240" y="220" fill="#aaa">← 3.7V</text>
+  <text x="215" y="235" fill="#ffd700">SW</text><text x="240" y="235" fill="#aaa">↔ L1</text>
+  <text x="215" y="250" fill="#ffd700">VOUT</text><text x="250" y="250" fill="#7cfc00">→ 12V → R_SHUNT</text>
+  <text x="215" y="265" fill="#ffd700">FB</text><text x="240" y="265" fill="#aaa">← R_FBT/R_FBB</text>
+  <text x="215" y="280" fill="#ffd700">EN</text><text x="240" y="280" fill="#aaa">← 3.7V (ON)</text>
+  <text x="215" y="295" fill="#ffd700">BST</text><text x="245" y="295" fill="#aaa">← 0.1µF→SW</text>
+  <text x="215" y="310" fill="#ffd700">VCC</text><text x="245" y="310" fill="#aaa">→ 1µF→GND</text>
+</g>
+
+<!-- Inductor L1 -->
+<rect x="390" y="170" width="60" height="25" rx="3" fill="#1a1a1a" stroke="#888" stroke-width="1"/>
+<text x="420" y="187" text-anchor="middle" fill="#ffd700" font-size="10">L1 2.2µH</text>
+
+<!-- R_SHUNT A -->
+<ellipse cx="290" cy="345" rx="45" ry="14" fill="#1a1a1a" stroke="#7cfc00" stroke-width="1"/>
+<text x="290" y="349" text-anchor="middle" fill="#7cfc00" font-size="9">R_SHUNT_A 5mΩ</text>
+
+<!-- UCC39002 A -->
+<rect x="375" y="355" width="155" height="75" rx="4" fill="#0f3460" stroke="#e94560" stroke-width="2"/>
+<text x="452" y="372" text-anchor="middle" fill="#e94560" font-size="10" font-weight="bold">UCC39002_A</text>
+<text x="452" y="385" text-anchor="middle" fill="#888" font-size="8">MSOP-8 LoadShare</text>
+<g font-size="8">
+  <text x="380" y="400" fill="#ffd700">CS+</text><text x="410" y="400" fill="#aaa">← 检流高端</text>
+  <text x="380" y="412" fill="#ffd700">CS-</text><text x="410" y="412" fill="#aaa">← 检流低端</text>
+  <text x="380" y="424" fill="#ffd700">ADJ</text><text x="410" y="424" fill="#aaa">→ Q_BUF→FB</text>
+  <text x="460" y="400" fill="#ffd700">LS</text><text x="480" y="400" fill="#ffd700">↔ BUS</text>
+</g>
+
+<!-- FB Resistor Divider A -->
+<g font-size="8">
+  <text x="210" y="340" fill="#888">FB节点:</text>
+  <text x="210" y="352" fill="#aaa">R_FBT_A=190k→VOUT</text>
+  <text x="210" y="364" fill="#aaa">R_FBB_A=10k→GND</text>
+  <text x="210" y="376" fill="#aaa">Q_BUF_A→R_ADJ→FB</text>
+</g>
+
+<!-- Q_BUF A -->
+<rect x="375" y="335" width="65" height="15" rx="2" fill="#1a1a1a" stroke="#888" stroke-width="0.8"/>
+<text x="407" y="346" text-anchor="middle" fill="#aaa" font-size="8">Q_BUF 3904</text>
+
+<!-- ====== Channel B ====== -->
+<rect x="655" y="140" width="350" height="300" rx="6" fill="#16213e" stroke="#0f3460" stroke-width="1"/>
+
+<!-- TPS61288 B -->
+<rect x="670" y="155" width="160" height="160" rx="4" fill="#0f3460" stroke="#00d4ff" stroke-width="2"/>
+<text x="750" y="172" text-anchor="middle" fill="#00d4ff" font-size="11" font-weight="bold">TPS61288_B</text>
+<text x="750" y="186" text-anchor="middle" fill="#888" font-size="9">VIN:2-18V VOUT:12V</text>
+<text x="750" y="198" text-anchor="middle" fill="#888" font-size="9">Isw_peak:15A</text>
+
+<g font-size="9">
+  <text x="675" y="220" fill="#ffd700">VIN</text><text x="700" y="220" fill="#aaa">← 3.7V</text>
+  <text x="675" y="235" fill="#ffd700">SW</text><text x="700" y="235" fill="#aaa">↔ L2</text>
+  <text x="675" y="250" fill="#ffd700">VOUT</text><text x="710" y="250" fill="#7cfc00">→ 12V → R_SHUNT</text>
+  <text x="675" y="265" fill="#ffd700">FB</text><text x="700" y="265" fill="#aaa">← R_FBT/R_FBB</text>
+  <text x="675" y="280" fill="#ffd700">EN</text><text x="700" y="280" fill="#aaa">← 3.7V (ON)</text>
+  <text x="675" y="295" fill="#ffd700">BST</text><text x="705" y="295" fill="#aaa">← 0.1µF→SW</text>
+  <text x="675" y="310" fill="#ffd700">VCC</text><text x="705" y="310" fill="#aaa">→ 1µF→GND</text>
+</g>
+
+<!-- Inductor L2 -->
+<rect x="850" y="170" width="60" height="25" rx="3" fill="#1a1a1a" stroke="#888" stroke-width="1"/>
+<text x="880" y="187" text-anchor="middle" fill="#ffd700" font-size="10">L2 2.2µH</text>
+
+<!-- R_SHUNT B -->
+<ellipse cx="750" cy="345" rx="45" ry="14" fill="#1a1a1a" stroke="#7cfc00" stroke-width="1"/>
+<text x="750" y="349" text-anchor="middle" fill="#7cfc00" font-size="9">R_SHUNT_B 5mΩ</text>
+
+<!-- UCC39002 B -->
+<rect x="835" y="355" width="155" height="75" rx="4" fill="#0f3460" stroke="#e94560" stroke-width="2"/>
+<text x="912" y="372" text-anchor="middle" fill="#e94560" font-size="10" font-weight="bold">UCC39002_B</text>
+<text x="912" y="385" text-anchor="middle" fill="#888" font-size="8">MSOP-8 LoadShare</text>
+<g font-size="8">
+  <text x="840" y="400" fill="#ffd700">CS+</text><text x="870" y="400" fill="#aaa">← 检流高端</text>
+  <text x="840" y="412" fill="#ffd700">CS-</text><text x="870" y="412" fill="#aaa">← 检流低端</text>
+  <text x="840" y="424" fill="#ffd700">ADJ</text><text x="870" y="424" fill="#aaa">→ Q_BUF→FB</text>
+  <text x="920" y="400" fill="#ffd700">LS</text><text x="940" y="400" fill="#ffd700">↔ BUS</text>
+</g>
+
+<!-- Q_BUF B -->
+<rect x="835" y="335" width="65" height="15" rx="2" fill="#1a1a1a" stroke="#888" stroke-width="0.8"/>
+<text x="867" y="346" text-anchor="middle" fill="#aaa" font-size="8">Q_BUF 3904</text>
+
+<!-- ====== LS BUS ====== -->
+<line x1="530" y1="413" x2="835" y2="413" stroke="#ffd700" stroke-width="2.5" stroke-dasharray="8,4" marker-end="url(#arrowBus)"/>
+<line x1="835" y1="408" x2="530" y2="408" stroke="#ffd700" stroke-width="2.5" stroke-dasharray="8,4"/>
+<rect x="640" y="398" width="70" height="18" rx="3" fill="#ffd70020" stroke="#ffd700" stroke-width="1"/>
+<text x="675" y="411" text-anchor="middle" fill="#ffd700" font-size="9" font-weight="bold">LS-BUS 单线</text>
+
+<!-- ====== Combined Output ====== -->
+<text x="550" y="498" text-anchor="middle" fill="#aaa" font-size="9">▼  检流后合并  ▼</text>
+
+<rect x="460" y="505" width="180" height="30" rx="5" fill="#7cfc0020" stroke="#7cfc00" stroke-width="2"/>
+<text x="550" y="525" text-anchor="middle" fill="#7cfc00" font-size="12" font-weight="bold">VOUT = 12V 合并输出</text>
+
+<!-- Output connections from shunts to load -->
+<line x1="290" y1="358" x2="470" y2="520" stroke="#7cfc00" stroke-width="1.5"/>
+<line x1="750" y1="358" x2="630" y2="520" stroke="#7cfc00" stroke-width="1.5"/>
+
+<!-- Bypass Caps Labels -->
+<g font-size="8" fill="#888">
+  <text x="550" y="550" text-anchor="middle">CIN: 2×22µF MLCC + 100µF ELEC (每路TPS61288 VIN→GND)</text>
+  <text x="550" y="562" text-anchor="middle">COUT: 3×22µF MLCC + 100µF ELEC (每路TPS61288 VOUT→GND)</text>
+  <text x="550" y="574" text-anchor="middle">C_VDD: 0.1µF+1µF MLCC (每路UCC39002 VDD→GND)</text>
+  <text x="550" y="586" text-anchor="middle">EAO补偿: R_EAO(475Ω)+C_EAO(47µF)→GND, C_HF(0.47µF)并联</text>
+  <text x="550" y="598" text-anchor="middle">LS滤波: 每路LS→GND接1nF, 可选10kΩ上拉至VDD</text>
+</g>
+
+<!-- Legend -->
+<g transform="translate(460,620)" font-size="9">
+  <line x1="0" y1="0" x2="25" y2="0" stroke="#ff6b6b" stroke-width="2"/><text x="30" y="4" fill="#888">功率线</text>
+  <line x1="90" y1="0" x2="115" y2="0" stroke="#00d4ff" stroke-width="2"/><text x="120" y="4" fill="#888">信号线</text>
+  <line x1="180" y1="0" x2="205" y2="0" stroke="#ffd700" stroke-width="2" stroke-dasharray="4,2"/><text x="210" y="4" fill="#888">LS总线</text>
+  <line x1="270" y1="0" x2="295" y2="0" stroke="#7cfc00" stroke-width="2"/><text x="300" y="4" fill="#888">输出合并</text>
+</g>
+</svg>
+</div>
+
+<!-- ============ Netlist ============ -->
+<div class="netlist">
+<h3>完整电气连接对照表（Netlist）</h3>
+<table>
+<thead>
+<tr><th>网络名</th><th>节点A</th><th>节点B</th><th>线宽/类型</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td class="net">VIN_A_3V7</td><td>锂电池A 3.7V+</td><td>U1.Pin7(VIN), U1.Pin6(EN), L1一端</td><td>功率线 3mm</td><td>Channel A 独立电池输入</td></tr>
+<tr><td class="net">VIN_B_3V7</td><td>锂电池B 3.7V+</td><td>U2.Pin7(VIN), U2.Pin6(EN), L2一端</td><td>功率线 3mm</td><td>Channel B 独立电池输入</td></tr>
+<tr><td class="net">SW_A</td><td>U1.Pin4(SW), U1.Pin9(SW)</td><td>L1另一端<br>C_BST_A(0.1µF)→U1.Pin8(BST)</td><td>功率线 3mm</td><td>开关节点，短而宽</td></tr>
+<tr><td class="net">SW_B</td><td>U2.Pin4(SW), U2.Pin9(SW)</td><td>L2另一端<br>C_BST_B(0.1µF)→U2.Pin8(BST)</td><td>功率线 3mm</td><td>开关节点，短而宽</td></tr>
+<tr><td class="net">VOUT_A_RAW</td><td>U1.Pin5(VOUT)</td><td>COUT_MLCC×3, COUT_ELEC→GND<br>R_SHUNT_A 高端</td><td>功率线 2mm</td><td>TPS61288输出，滤波后到检流</td></tr>
+<tr><td class="net">VOUT_B_RAW</td><td>U2.Pin5(VOUT)</td><td>COUT_MLCC×3, COUT_ELEC→GND<br>R_SHUNT_B 高端</td><td>功率线 2mm</td><td>TPS61288输出，滤波后到检流</td></tr>
+<tr><td class="net">VOUT_A_SENSE_HI</td><td>R_SHUNT_A 高端</td><td>U3.Pin2(CS+) — 开尔文连接</td><td>信号线 0.2mm差分</td><td>检流电阻高端→CS+</td></tr>
+<tr><td class="net">VOUT_A_SENSE_LO</td><td>R_SHUNT_A 低端</td><td>U3.Pin1(CS−), U3.Pin3(VDD) — 开尔文连接</td><td>信号线 0.2mm差分</td><td>检流电阻低端→CS−, VDD</td></tr>
+<tr><td class="net">VOUT_B_SENSE_HI</td><td>R_SHUNT_B 高端</td><td>U4.Pin2(CS+) — 开尔文连接</td><td>信号线 0.2mm差分</td><td>检流电阻高端→CS+</td></tr>
+<tr><td class="net">VOUT_B_SENSE_LO</td><td>R_SHUNT_B 低端</td><td>U4.Pin1(CS−), U4.Pin3(VDD) — 开尔文连接</td><td>信号线 0.2mm差分</td><td>检流电阻低端→CS−, VDD</td></tr>
+<tr><td class="net">VOUT_COMBINED</td><td>R_SHUNT_A 低端<br>R_SHUNT_B 低端</td><td>负载正极</td><td>功率线 3mm</td><td>两路检流后合并输出12V</td></tr>
+<tr><td class="net">FB_A</td><td>U1.Pin1(FB)</td><td>R_FBT_A(190k)→VOUT_A_RAW<br>R_FBB_A(10k)→GND<br>R_ADJ_A(100Ω)→Q_BUF_A发射极</td><td>信号线 0.2mm</td><td>反馈节点，远离SW</td></tr>
+<tr><td class="net">FB_B</td><td>U2.Pin1(FB)</td><td>R_FBT_B(190k)→VOUT_B_RAW<br>R_FBB_B(10k)→GND<br>R_ADJ_B(100Ω)→Q_BUF_B发射极</td><td>信号线 0.2mm</td><td>反馈节点，远离SW</td></tr>
+<tr><td class="net">ADJ_A</td><td>U3.Pin5(ADJ)</td><td>Q_BUF_A 基极</td><td>信号线 0.2mm</td><td>ADJ驱动NPN基极</td></tr>
+<tr><td class="net">ADJ_B</td><td>U4.Pin5(ADJ)</td><td>Q_BUF_B 基极</td><td>信号线 0.2mm</td><td>ADJ驱动NPN基极</td></tr>
+<tr><td class="net">BUF_A_EMIT</td><td>Q_BUF_A 发射极</td><td>R_ADJ_A(100Ω)→FB_A<br>Q_BUF_A 集电极→VCC_A(12V)</td><td>信号线 0.2mm</td><td>缓冲后注入FB</td></tr>
+<tr><td class="net">BUF_B_EMIT</td><td>Q_BUF_B 发射极</td><td>R_ADJ_B(100Ω)→FB_B<br>Q_BUF_B 集电极→VCC_B(12V)</td><td>信号线 0.2mm</td><td>缓冲后注入FB</td></tr>
+<tr><td class="net">LS_BUS</td><td>U3.Pin7(LS)</td><td>U4.Pin7(LS)<br>C_LS_A(1nF)→GND<br>C_LS_B(1nF)→GND</td><td>信号线 0.2mm</td><td>均流总线，远离SW</td></tr>
+<tr><td class="net">EAO_A</td><td>U3.Pin6(EAO)</td><td>R_EAO_A(475Ω)+C_EAO_A(47µF)→GND<br>C_HF_A(0.47µF)→GND</td><td>信号线 0.2mm</td><td>补偿网络</td></tr>
+<tr><td class="net">EAO_B</td><td>U4.Pin6(EAO)</td><td>R_EAO_B(475Ω)+C_EAO_B(47µF)→GND<br>C_HF_B(0.47µF)→GND</td><td>信号线 0.2mm</td><td>补偿网络</td></tr>
+<tr><td class="net">GND</td><td>所有地引脚</td><td>AGND/PGND分离，单点汇接</td><td>大面积铜皮</td><td>模拟地与功率地分离</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- =========== Key Notes =========== -->
+<div class="note">
+<strong>⚠ 关键设计注意：</strong><br>
+1. <b>双电池独立供电</b>：两路锂电池各自独立接入，输入不并联。负极(GND)必须在PCB上共地，否则UCC39002的LS均流总线无法工作。<br>
+2. <b>FB电压确认</b>：TPS61288数据手册中VFB有0.6V和0.8V两种描述，需以实物数据手册(SLVSFP3C)为准。反馈电阻按 R_FBT/R_FBB = (12/VFB)-1 计算。<br>
+3. <b>开尔文连接</b>：R_SHUNT → UCC39002 CS+/CS- 必须使用差分走线，从检流电阻焊盘中央引出，避免大电流路径上的压降串扰到检测信号。<br>
+4. <b>LS总线布线</b>：远离TPS61288的SW节点（高频500kHz方波），两侧各接1nF对地电容滤除耦合噪声。<br>
+5. <b>TSS61288 EPAD</b>：底部散热焊盘必须焊接到大面积GND铜皮，打9个以上0.3mm散热过孔到内层GND平面。<br>
+6. <b>UCC39002 VDD</b>：12V < 13.5V可直接供电，不需要降压电阻。如输出电压可能超过13.5V需串联限流电阻+齐纳钳位。<br>
+7. <b>两路完全对称布局</b>：PCB走线长度、铜皮面积尽量一致，保证均流起点公平。
+</div>
+
+</div>
+
+</body>
+</html>
